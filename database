@@ -1,0 +1,75 @@
+import pymysql
+
+# ---------------------------------------------------------------
+# 1. CONFIGURE YOUR MYSQL CONNECTION (same password that worked in load_data.py)
+# ---------------------------------------------------------------
+DB_USER = "root"
+DB_PASSWORD = "Harsh" 
+DB_HOST = "localhost"
+DB_PORT = 3306
+
+# ---------------------------------------------------------------
+# 2. CONNECT WITHOUT SELECTING A DATABASE (since it doesn't exist yet)
+# ---------------------------------------------------------------
+conn = pymysql.connect(
+    host=DB_HOST,
+    port=DB_PORT,
+    user=DB_USER,
+    password=DB_PASSWORD,
+)
+
+cursor = conn.cursor()
+
+# ---------------------------------------------------------------
+# 3. CREATE DATABASE
+# ---------------------------------------------------------------
+cursor.execute("CREATE DATABASE IF NOT EXISTS telecom_churn")
+print("Database `telecom_churn` created (or already existed).")
+
+cursor.execute("USE telecom_churn")
+
+# ---------------------------------------------------------------
+# 4. CREATE TABLE
+# ---------------------------------------------------------------
+cursor.execute("DROP TABLE IF EXISTS customers")
+
+cursor.execute("""
+CREATE TABLE customers (
+    customerID          VARCHAR(20) PRIMARY KEY,
+    gender               VARCHAR(10),
+    SeniorCitizen        TINYINT,
+    Partner               VARCHAR(5),
+    Dependents            VARCHAR(5),
+    tenure                INT,
+    PhoneService          VARCHAR(5),
+    MultipleLines         VARCHAR(20),
+    InternetService       VARCHAR(15),
+    OnlineSecurity        VARCHAR(20),
+    OnlineBackup          VARCHAR(20),
+    DeviceProtection      VARCHAR(20),
+    TechSupport           VARCHAR(20),
+    StreamingTV           VARCHAR(20),
+    StreamingMovies       VARCHAR(20),
+    Contract              VARCHAR(20),
+    PaperlessBilling      VARCHAR(5),
+    PaymentMethod         VARCHAR(30),
+    MonthlyCharges        DECIMAL(8,2),
+    TotalCharges          DECIMAL(10,2),
+    Churn                 VARCHAR(5)
+)
+""")
+print("Table `customers` created inside `telecom_churn`.")
+
+# ---------------------------------------------------------------
+# 5. CREATE INDEXES
+# ---------------------------------------------------------------
+cursor.execute("CREATE INDEX idx_contract ON customers(Contract)")
+cursor.execute("CREATE INDEX idx_churn ON customers(Churn)")
+cursor.execute("CREATE INDEX idx_payment ON customers(PaymentMethod)")
+print("Indexes created.")
+
+conn.commit()
+cursor.close()
+conn.close()
+
+print("\nDone! Database and table are ready. Now run load_data.py to import your CSV.")
