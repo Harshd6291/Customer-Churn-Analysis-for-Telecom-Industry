@@ -3,7 +3,7 @@ from sqlalchemy import create_engine
 
 # 1. CONFIGURE YOUR MYSQL CONNECTION
 DB_USER = "root"
-DB_PASSWORD ="Harsh"
+DB_PASSWORD ="Harsh" #change it with your password
 DB_HOST = "localhost"
 DB_PORT = 3306
 DB_NAME = "telecom_churn"
